@@ -95,8 +95,8 @@ jobs:
 
           [ "$(codigo https://localhost/login)" = "200" ] || falla "La pantalla de login no carga por HTTPS"
           curl -sk https://localhost/privacidad | grep -q "Política de privacidad" || falla "La política de privacidad no carga"
-          [ "$(codigo https://localhost/backend-api/planes)" = "200" ] || falla "El proxy /backend-api del front no llega al backend"
-          [ "$(codigo https://localhost/api/planes)" = "200" ] || falla "Caddy no enruta /api al backend"
+          [ "$(codigo https://localhost/backend-api/salud)" = "200" ] || falla "El proxy /backend-api del front no llega al backend"
+          [ "$(codigo https://localhost/api/salud)" = "200" ] || falla "Caddy no enruta /api al backend"
 
           # HTTP redirige a HTTPS
           [ "$(codigo http://localhost/login)" = "308" ] || falla "http:// no redirige a https://"
@@ -308,9 +308,9 @@ jobs:
           codigo() { tunel -o /dev/null -w '%{http_code}' "$@"; }
 
           # "up caddy" tambien vuelve a levantar el back (lo freno la restauracion): esperar a que responda
-          for i in $(seq 1 60); do [ "$(codigo http://caddy/api/planes)" = "200" ] && break; sleep 3; done
+          for i in $(seq 1 60); do [ "$(codigo http://caddy/api/salud)" = "200" ] && break; sleep 3; done
           [ "$(codigo http://caddy/login)" = "200" ] || falla "Con el tunel, Caddy no sirve la web por HTTP"
-          [ "$(codigo http://caddy/backend-api/planes)" = "200" ] || falla "Con el tunel, /backend-api no llega al backend"
+          [ "$(codigo http://caddy/backend-api/salud)" = "200" ] || falla "Con el tunel, /backend-api no llega al backend"
           [ "$(codigo http://caddy/api/salud)" = "200" ] || falla "Con el tunel, /api/salud no responde"
 
           # 80 y 443 solo dentro del servidor: nadie llega sin pasar por Cloudflare

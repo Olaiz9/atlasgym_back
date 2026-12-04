@@ -353,7 +353,7 @@ docker compose up -d --build
 
 # --- 5. Esperar a que responda -----------------------------------------------------
 paso "Esperando a que el sistema responda"
-BACK="http://127.0.0.1:${BACKEND_HOST_PORT:-8080}/api/planes"
+BACK="http://127.0.0.1:${BACKEND_HOST_PORT:-8080}/api/salud"
 FRONT="http://127.0.0.1:${FRONTEND_HOST_PORT:-3000}/login"
 for _ in $(seq 1 90); do
   if curl -sf -o /dev/null "${BACK}" && curl -sf -o /dev/null "${FRONT}"; then
