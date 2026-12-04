@@ -62,15 +62,14 @@ public class SecurityConfig {
                 // "sesión expirada, volvé a loguearte" de "no tenés permiso para este recurso".
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(auth -> auth
-                        // Rutas públicas de autenticación, catálogos públicos y kiosk Tótem (protegido por X-Totem-Secret)
+                        // Rutas públicas: autenticación, salud y kiosk Tótem (protegido por X-Totem-Secret).
+                        // Planes y videoteca piden sesión: precios y videos de los titulares no son para cualquiera.
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/asistencias/totem", "/api/asistencias/totem/sync", "/api/asistencias/totem/latido").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/asistencias/totem/padron-cache").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/salud").permitAll()
                         // Cualquier otro método (POST, PUT, PATCH, DELETE...) queda bloqueado.
                         .requestMatchers("/api/salud").denyAll()
-                        .requestMatchers(HttpMethod.GET, "/api/planes", "/api/planes/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/videoteca", "/api/videoteca/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         // Cualquier otra ruta requiere autenticación
