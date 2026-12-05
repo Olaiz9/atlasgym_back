@@ -244,8 +244,7 @@ class SaludTest {
         // Rutas protegidas siguen rechazando sin token
         mvc.perform(get("/api/alumnos")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/pagos/arqueo")).andExpect(status().isUnauthorized());
-
-        // Rutas públicas siguen funcionando sin token
-        mvc.perform(get("/api/planes")).andExpect(status().isOk());
+        mvc.perform(get("/api/planes")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/videoteca")).andExpect(status().isUnauthorized());
     }
 }
