@@ -31,9 +31,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Videoteca de tecnica: catalogo de videos y GIFs explicativos por grupo muscular.
- * Nota de seguridad: los endpoints GET de /api/videoteca son publicos a proposito en SecurityConfig
- * para permitir consultar la tecnica de los ejercicios sin autenticacion; crear y borrar son exclusivos
- * de los titulares (ROLE_ADMIN).
+ * Nota de seguridad: los GET de /api/videoteca piden sesion (titular o socio): los videos de tecnica
+ * de los titulares no son publicos. Crear y borrar son exclusivos de los titulares (ROLE_ADMIN).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -100,23 +99,25 @@ class VideotecaTest {
                         .content(json.writeValueAsString(nuevoVideo("Sentadilla Libre", GrupoMuscular.PIERNAS))))
                 .andExpect(status().isCreated());
 
-        // Los GET de videoteca son publicos a proposito (SecurityConfig): se prueban sin token
-        mvc.perform(get("/api/videoteca"))
+        // Sin sesion no se ve nada; el socio logueado si
+        mvc.perform(get("/api/videoteca")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/videoteca/" + idPecho)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/videoteca").header("Authorization", tokenAlumno))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].titulo", hasItem("Press Plano con Barra")))
                 .andExpect(jsonPath("$[*].titulo", hasItem("Sentadilla Libre")));
 
-        mvc.perform(get("/api/videoteca/grupo/PECHO"))
+        mvc.perform(get("/api/videoteca/grupo/PECHO").header("Authorization", tokenAlumno))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].titulo", hasItem("Press Plano con Barra")))
                 .andExpect(jsonPath("$[*].titulo", not(hasItem("Sentadilla Libre"))));
 
-        mvc.perform(get("/api/videoteca/buscar").param("query", "sentadilla"))
+        mvc.perform(get("/api/videoteca/buscar").param("query", "sentadilla").header("Authorization", tokenAlumno))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].titulo", hasItem("Sentadilla Libre")))
                 .andExpect(jsonPath("$[*].titulo", not(hasItem("Press Plano con Barra"))));
 
-        mvc.perform(get("/api/videoteca/" + idPecho))
+        mvc.perform(get("/api/videoteca/" + idPecho).header("Authorization", tokenAlumno))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.titulo").value("Press Plano con Barra"))
                 .andExpect(jsonPath("$.consejosClave", hasItem("Retraer escapulas")));
@@ -126,7 +127,7 @@ class VideotecaTest {
                 .andExpect(status().isNoContent());
 
         assertThat(videoTecnicaRepository.findById(idPecho)).isEmpty();
-        mvc.perform(get("/api/videoteca/" + idPecho))
+        mvc.perform(get("/api/videoteca/" + idPecho).header("Authorization", tokenAlumno))
                 .andExpect(status().isNotFound());
     }
 

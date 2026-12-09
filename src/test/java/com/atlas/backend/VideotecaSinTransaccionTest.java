@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.hamcrest.Matchers.hasItem;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -51,7 +52,7 @@ class VideotecaSinTransaccionTest {
     void listarVideotecaIncluyeConsejosSinTransaccionAbierta() throws Exception {
         guardarVideo("Press banca sin transaccion");
 
-        mvc.perform(get("/api/videoteca"))
+        mvc.perform(get("/api/videoteca").with(user("socio").roles("ALUMNO")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.titulo == 'Press banca sin transaccion')].consejosClave[*]",
                         hasItem("Retraer escapulas")));
@@ -61,7 +62,7 @@ class VideotecaSinTransaccionTest {
     void verUnVideoIncluyeConsejosSinTransaccionAbierta() throws Exception {
         Long id = guardarVideo("Remo sin transaccion");
 
-        mvc.perform(get("/api/videoteca/{id}", id))
+        mvc.perform(get("/api/videoteca/{id}", id).with(user("socio").roles("ALUMNO")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.consejosClave", hasItem("Apoyar bien los pies")));
     }

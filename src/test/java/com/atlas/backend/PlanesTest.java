@@ -139,9 +139,11 @@ class PlanesTest {
                 .andExpect(status().isForbidden());
         mvc.perform(delete("/api/planes/" + existente.getIdPlan()).header("Authorization", tokenAlumno))
                 .andExpect(status().isForbidden());
-        // La lista de planes activos es un catalogo publico (SecurityConfig), como una lista de precios;
-        // el listado completo con planes dados de baja sigue siendo solo para titulares.
-        mvc.perform(get("/api/planes")).andExpect(status().isOk());
+        // Los planes piden sesion (sin token, 401); el socio ve los activos y el listado completo
+        // con planes dados de baja sigue siendo solo para titulares.
+        mvc.perform(get("/api/planes")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/planes/" + existente.getIdPlan())).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/planes").header("Authorization", tokenAlumno)).andExpect(status().isOk());
         mvc.perform(get("/api/planes/todos").header("Authorization", tokenAlumno)).andExpect(status().isForbidden());
 
         assertThat(planRepository.findById(existente.getIdPlan()).orElseThrow().getPrecio())
